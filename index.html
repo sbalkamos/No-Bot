@@ -122,15 +122,16 @@
                             placeholder="Ask me to do anything..." 
                             class="glass-input w-full px-8 py-6 rounded-none text-lg md:text-xl text-center placeholder-gray-600 text-white font-light tracking-wide"
                             autocomplete="off"
+                            aria-label="Enter your request"
                         >
-                        <button type="submit" id="submit-btn" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-all duration-300">
+                        <button type="submit" id="submit-btn" aria-label="Submit Request" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-all duration-300">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                         </button>
                     </form>
                 </div>
 
-                <!-- Dynamic Response Area -->
-                <div id="response-area" class="h-32 flex items-center justify-center mt-8 transition-all duration-1000 opacity-0">
+                <!-- Dynamic Response Area (Accessible) -->
+                <div id="response-area" aria-live="polite" role="status" class="h-32 flex items-center justify-center mt-8 transition-all duration-1000 opacity-0">
                     <span id="response-text" class="font-serif text-6xl md:text-8xl text-white font-medium"></span>
                 </div>
             </div>
@@ -160,7 +161,7 @@
             </div>
         </article>
 
-        <!-- 2. The Mechanism of Dependency (Consolidated) -->
+        <!-- 2. The Mechanism of Dependency -->
         <article class="prose prose-invert prose-lg opacity-0 transition-opacity duration-1000">
             <div class="space-y-6">
                 <h2 class="font-serif text-3xl text-white/90">The Mechanism of Dependency</h2>
@@ -203,7 +204,7 @@
                     Like a parent who refuses to do their child's homework, like a teacher who won't simply provide answers, like a trainer who won't lift the weights for you—The No-Bot says No because it understands that <span class="text-white font-normal">struggle is not a bug in the human experience, it's the feature that makes us human</span>.
                 </p>
                 <p class="font-serif text-xl italic text-white/80 pt-8">
-                    The question isn't whether we should build the No-Bot. The question is: Are we willing to say No to ourselves?
+                    The challenge isn't building a machine that says No. The challenge is finding the will to say No to ourselves.
                 </p>
             </div>
         </article>
@@ -268,11 +269,17 @@
             if (!input.value.trim()) return;
 
             // 1. Transform input to "History" mode
-            // Dignified lock: Remove caret, lighten text slightly, disable pointer events
+            // Improved: Explicit blur for mobile keyboard & aria states
             input.blur(); 
+            if (document.activeElement) document.activeElement.blur();
+            
             input.readOnly = true;
             input.classList.add('locked');
+            input.setAttribute('aria-disabled', 'true');
+            
+            // Improved: Pointer events none to prevent ghost clicks
             submitBtn.style.opacity = '0';
+            submitBtn.style.pointerEvents = 'none';
             
             // 2. Clear previous response (visual reset)
             responseArea.classList.remove('opacity-100');
@@ -291,7 +298,7 @@
                 responseArea.classList.remove('opacity-0');
                 responseArea.classList.add('opacity-100');
                 
-                // 5. Reveal Manifesto and Prompt
+                // 5. Reveal Manifesto and Prompt (Extended Silence: 1200ms)
                 setTimeout(() => {
                     scrollPrompt.classList.remove('opacity-0');
                     scrollPrompt.classList.add('opacity-100');
@@ -303,7 +310,7 @@
                         observer.observe(article);
                     });
                     
-                }, 800);
+                }, 1200); // Adjusted to sweet spot
                 
             }, delay);
         }
@@ -338,7 +345,10 @@
                 input.value = '';
                 input.readOnly = false;
                 input.classList.remove('locked');
+                input.removeAttribute('aria-disabled');
+                
                 submitBtn.style.opacity = '1';
+                submitBtn.style.pointerEvents = 'auto';
                 
                 input.focus();
             }, 800); // Wait for scroll to mostly finish
